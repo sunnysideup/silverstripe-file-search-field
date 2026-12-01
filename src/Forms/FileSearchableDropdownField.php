@@ -2,6 +2,7 @@
 
 namespace Sunnysideup\FileSearchField\Forms;
 
+use SilverStripe\ORM\DataList;
 use Override;
 use SilverStripe\Assets\File;
 use SilverStripe\Control\HTTPRequest;
@@ -43,7 +44,7 @@ class FileSearchableDropdownField extends SearchableDropdownField
         $term = trim((string) $request->getVar('term'));
         $list = $this->getSourceList();
         $options = [];
-        if ($list && $term !== '') {
+        if ($list instanceof DataList && $term !== '') {
             // "child and adolescent" should also match "child-and-adolescent.pdf"
             $variants = array_unique([$term, str_replace(' ', '-', $term), str_replace(' ', '_', $term)]);
             $variants = array_values($variants);
@@ -52,7 +53,7 @@ class FileSearchableDropdownField extends SearchableDropdownField
                 'Name:PartialMatch' => $variants,
                 'Filename:PartialMatch' => $variants,
             ];
-            $matches = $list->filterAny($filters)->sort('Title')->limit($this->getLazyLoadLimit());
+            $matches = $list->filterAny($filters)->sort(['Title' => 'ASC'])->limit($this->getLazyLoadLimit());
             foreach ($matches as $item) {
                 $options[] = [
                     'value' => $item->ID,

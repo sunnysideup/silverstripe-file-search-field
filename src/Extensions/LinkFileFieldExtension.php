@@ -29,10 +29,10 @@ class LinkFileFieldExtension extends Extension
 
         // Files only: no images (this is a file linker) and no folders unless explicitly allowed.
         $exclude = ClassInfo::subclassesFor(Image::class);
-        if (! $this->owner->config()->get('link_to_folders')) {
+        if (! $this->getOwner()->config()->get('link_to_folders')) {
             $exclude = array_merge($exclude, ClassInfo::subclassesFor(Folder::class));
         }
-        $list = File::get()->exclude('ClassName', array_values($exclude));
+        $list = File::get()->exclude(['ClassName' => array_values($exclude)]);
 
         $new = FileSearchableDropdownField::create(
             'FileID',
